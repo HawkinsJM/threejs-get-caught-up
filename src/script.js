@@ -12,6 +12,17 @@ const canvas = document.querySelector("canvas.webgl");
 const scene = new THREE.Scene();
 
 /**
+ * Helpers
+ */
+// Grid helper (size, divisions)
+const gridHelper = new THREE.GridHelper(10, 10);
+scene.add(gridHelper);
+
+// Axes helper (size)
+const axesHelper = new THREE.AxesHelper(5);
+scene.add(axesHelper);
+
+/**
  * Sizes
  */
 const sizes = {
@@ -43,9 +54,9 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   100
 );
-camera.position.x = 1;
-camera.position.y = 1;
-camera.position.z = 1;
+camera.position.x = 3;
+camera.position.y = 3;
+camera.position.z = 3;
 scene.add(camera);
 
 // Controls
@@ -59,7 +70,40 @@ const cube = new THREE.Mesh(
   new THREE.BoxGeometry(1, 1, 1),
   new THREE.MeshBasicMaterial({ color: 0xff0000 })
 );
+cube.position.y = 0.5; // Position cube so bottom is at y=0
 scene.add(cube);
+
+/**
+ * Plane
+ */
+const plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(5, 5),
+  new THREE.MeshBasicMaterial({ color: 0x808080, side: THREE.DoubleSide })
+);
+plane.rotation.x = -Math.PI / 2; // Rotate to be horizontal
+scene.add(plane);
+
+/**
+ * Sphere
+ */
+const sphere = new THREE.Mesh(
+  new THREE.SphereGeometry(0.5, 32, 32),
+  new THREE.MeshBasicMaterial({ color: 0x0000ff })
+);
+sphere.position.y = 0.5; // Position sphere so bottom is at y=0
+sphere.position.x = 1.5; // Offset to the side so it doesn't overlap with cube
+scene.add(sphere);
+
+/**
+ * Cone
+ */
+const cone = new THREE.Mesh(
+  new THREE.ConeGeometry(0.5, 1, 32),
+  new THREE.MeshBasicMaterial({ color: 0xffff00 })
+);
+cone.position.x = 3;
+cone.position.y = 0.5; // Position cone so bottom is at y=0
+scene.add(cone);
 
 /**
  * Renderer
@@ -84,6 +128,16 @@ renderer.setAnimationLoop(() => {
 
   // Animate cube
   cube.rotation.y = Math.sin(elapsedTime / 10);
+
+  // Animate sphere in a circle
+  const radius = 1.5;
+  sphere.position.x = Math.cos(elapsedTime) * radius;
+  sphere.position.z = Math.sin(elapsedTime) * radius;
+
+  // Animate cone scale on y-axis (keep bottom locked at y=0)
+  const coneScale = 1 + Math.sin(elapsedTime * 2) * 0.5;
+  cone.scale.y = coneScale;
+  cone.position.y = 0.5 * coneScale; // Adjust position to keep bottom at y=0
 
   // Update controls
   controls.update();
